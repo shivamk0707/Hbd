@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Raunak! 🎂</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Georgia', serif; }
+        body {
+            background: #ffeef2; min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; overflow-x: hidden; color: #222;
+        }
+
+        /* 1. Passcode Screen */
+        #lock-screen {
+            background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px);
+            padding: 25px 20px; border-radius: 30px; width: 92%; max-width: 360px;
+            text-align: center; box-shadow: 0 15px 35px rgba(255, 105, 135, 0.18);
+            border: 2px solid #fff; z-index: 100;
+        }
+        .polaroid {
+            background: #fff; padding: 10px 10px 16px; border-radius: 12px;
+            width: 170px; margin: 0 auto 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            position: relative; transform: rotate(-2deg);
+        }
+        .ribbon { position: absolute; top: -12px; left: -10px; font-size: 1.7rem; }
+        .polaroid img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
+        .polaroid-text { font-family: 'Brush Script MT', cursive; font-size: 1.45rem; color: #d6336c; margin-top: 5px; }
+        .lock-title { font-size: 1.55rem; font-weight: 800; color: #111; margin-bottom: 12px; }
+        .dots { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+        .dot {
+            width: 34px; height: 34px; border-radius: 10px; background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: #e6005c; box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+        }
+        .dot.active { background: #e6005c; color: #fff; }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 240px; margin: 0 auto 16px; }
+        .key {
+            width: 56px; height: 56px; border-radius: 50%; background: #fff; border: none;
+            font-size: 1.2rem; font-weight: 700; color: #222; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.15s; margin: 0 auto;
+        }
+        .key:active { transform: scale(0.9); background: #ffe6ee; }
+        .lock-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 0 8px; }
+        .hint-badge { background: #ffe0eb; color: #b83260; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
+        .unlock-link { color: #d6336c; font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: none; }
+
+        /* 2. Cute Lamp Screen */
+        #lamp-screen {
+            display: none; position: fixed; inset: 0;
+            background: radial-gradient(circle at 50% 38%, #fff6e5 0%, #ffeef2 70%, #ffe3ea 100%);
+            flex-direction: column; align-items: center; justify-content: space-between;
+            padding-bottom: 45px; z-index: 90; transition: background 0.6s ease;
+        }
+        #lamp-screen.lit {
+            background: radial-gradient(circle at 50% 38%, #ffe58f 0%, #ffedd5 45%, #ffeef2 85%);
+        }
+        .top-sparkles { font-size: 1.1rem; color: #ff85a2; letter-spacing: 12px; margin-top: 15px; opacity: 0.85; }
+        .lamp-unit { display: flex; flex-direction: column; align-items: center; position: relative; }
+        .wire { width: 1.5px; height: 95px; background: #a87b86; }
+        .cap { width: 24px; height: 11px; background: #c98a98; border-radius: 5px 5px 2px 2px; }
+        .bulb {
+            width: 125px; height: 125px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; transition: all 0.5s ease;
+        }
+        #lamp-screen.lit .bulb {
+            background: radial-gradient(circle, #fff3b0 10%, #ffd644 75%, #ffc300 100%);
+            box-shadow: 0 0 60px rgba(255, 214, 68, 0.85), 0 0 110px rgba(255, 195, 0, 0.5);
+        }
+        .face { display: flex; align-items: center; gap: 10px; }
+        .eye { width: 7px; height: 7px; background: #222; border-radius: 50%; }
+        .mouth { width: 11px; height: 2.5px; background: #222; border-radius: 2px; }
+        .blush { width: 14px; height: 5px; background: #f497b6; border-radius: 50%; }
+        .lamp-flame { display: none; font-size: 2.4rem; filter: drop-shadow(0 0 8px #ff7b00); }
+        #lamp-screen.lit .eye, #lamp-screen.lit .mouth { display: none; }
+        #lamp-screen.lit .lamp-flame { display: block; animation: pulseFlame 0.6s infinite alternate; }
+        @keyframes pulseFlame { from { transform: scale(1); } to { transform: scale(1.12); } }
+        .pull-area { display: flex; flex-direction: column; align-items: center; cursor: pointer; user-select: none; margin-top: -5px; }
+        .cord { width: 1.5px; height: 75px; background: #a87b86; transition: height 0.25s ease; }
+        .handle-circle {
+            width: 34px; height: 34px; background: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .lamp-card {
+            background: rgba(255, 255, 255, 0.95); padding: 16px 24px; border-radius: 24px;
+            width: 90%; max-width: 370px; text-align: center; box-shadow: 0 10px 25px rgba(214, 51, 108, 0.1);
+        }
+        .lamp-card h3 { font-size: 1.05rem; font-weight: 800; color: #111; }
+        .sub-hint { font-size: 0.85rem; color: #d6336c; font-weight: 700; margin-top: 8px; }
+        .pink-dot { position: fixed; width: 5px; height: 5px; background: #e87a9f; border-radius: 50%; pointer-events: none; z-index: 95; }
+
+        /* 3. Aesthetic Envelope / Letter Box Screen */
+        #letter-screen {
+            display: none; position: fixed; inset: 0; background: #ffeef2;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; z-index: 85; text-align: center;
+        }
+        .hearts-bar { position: absolute; top: 18px; color: #ff6b9d; font-size: 1rem; letter-spacing: 10px; opacity: 0.8; }
+        .letter-heading { font-size: 2rem; font-weight: 800; color: #1a1a1a; margin-bottom: 6px; }
+        .letter-sub { font-family: sans-serif; font-size: 0.9rem; color: #8c5e6c; margin-bottom: 35px; }
+
+        .envelope-wrapper {
+            position: relative; width: 310px; height: 220px; background: #9b309b;
+            border-radius: 6px; cursor: pointer; box-shadow: 0 15px 35px rgba(155, 48, 155, 0.2);
+            overflow: hidden;
+        }
+        .inner-card {
+            position: absolute; top: 22px; left: 20px; width: 270px; height: 170px;
+            background: #bce3f5; border: 2px solid #9ad0ec; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; padding-top: 22px;
+            transition: transform 0.8s ease; z-index: 2;
+        }
+        .envelope-wrapper.open .inner-card { transform: translateY(-45px); }
+        .inner-card-text {
+            font-family: 'Brush Script MT', cursive; font-size: 2.1rem; color: #b03080; margin-top: 10px;
+        }
+        .flap-left {
+            position: absolute; inset: 0; background: #c5d9ed;
+            clip-path: polygon(0 0, 52% 52%, 0 100%); z-index: 3;
+        }
+        .flap-right {
+            position: absolute; inset: 0; background: #bcd2e8;
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%); z-index: 3;
+        }
+        .flap-bottom {
+            position: absolute; inset: 0; background: #b4cce6;
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%); z-index: 4;
+        }
+        .wax-seal {
+            position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+            width: 38px; height: 38px; background: #9b309b; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #bce3f5;
+            font-size: 1rem; z-index: 5; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: opacity 0.4s;
+        }
+        .envelope-wrapper.open .wax-seal { opacity: 0; }
+        .open-pill {
+            position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+            background: rgba(188, 227, 245, 0.9); color: #222; padding: 5px 22px;
+            border-radius: 20px; font-size: 0.85rem; font-weight: 700; z-index: 6;
+        }
+
+        /* 4. Celebration Screen */
+        #celebration-screen { display: none; width: 100%; max-width: 550px; padding: 20px; text-align: center; }
+        .bday-header { font-family: 'Brush Script MT', cursive; font-size: 3.6rem; color: #d6336c; margin-bottom: 10px; }
+        .round-pic {
+            width: 165px; height: 165px; border-radius: 50%; object-fit: cover;
+            border: 5px solid #fff; box-shadow: 0 10px 25px rgba(214, 51, 108, 0.3); margin-bottom: 15px;
+        }
+        .cake-stage { position: relative; width: 240px; height: 185px; margin: 15px auto 5px; cursor: pointer; user-select: none; }
+        .candle {
+            width: 12px; height: 38px; background: linear-gradient(#ffd166, #f77f00);
+            margin: 0 auto; position: relative; top: 15px; border-radius: 4px; z-index: 5;
+        }
+        .real-flame {
+            width: 15px; height: 25px;
+            background: radial-gradient(circle at 50% 80%, #fff 10%, #ffd700 45%, #ff4500 90%);
+            border-radius: 50% 50% 25% 25%; position: absolute; top: -27px; left: -1.5px;
+            box-shadow: 0 0 18px #ffd700, 0 0 32px #ff4500;
+            animation: realFlicker 0.16s infinite alternate ease-in-out;
+            transform-origin: bottom center;
+        }
+        @keyframes realFlicker {
+            0% { transform: scale(1) rotate(-3deg); }
+            50% { transform: scale(1.08, 0.95) rotate(2deg); }
+            100% { transform: scale(0.96, 1.1) rotate(-2deg); }
+        }
+        .smoke {
+            display: none; width: 8px; height: 18px; background: rgba(150, 150, 150, 0.5);
+            border-radius: 50%; position: absolute; top: -22px; left: 2px;
+            animation: smokeRise 1.5s ease-out forwards;
+        }
+        @keyframes smokeRise {
+            0% { opacity: 0.8; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(2.5); }
+        }
+        .cake-body { position: relative; top: 15px; transition: 0.4s; }
+        .tier-top {
+            width: 130px; height: 42px; background: linear-gradient(#ff758f, #d6336c);
+            margin: 0 auto; border-radius: 12px 12px 0 0; border-top: 8px solid #fff;
+        }
+        .tier-bottom {
+            width: 190px; height: 58px; background: linear-gradient(#800f2f, #590d22);
+            margin: 0 auto; border-radius: 12px 12px 8px 8px; border-top: 8px solid #fff;
+            box-shadow: 0 10px 20px rgba(89, 13, 34, 0.25);
+        }
+        .cake-plate {
+            width: 225px; height: 12px; background: #fff; border-radius: 50%;
+            margin: 12px auto 0; box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+        .cake-body.sliced { transform: scale(0.95); }
+        .cake-body.sliced::after {
+            content: ''; position: absolute; top: 0; left: 50%; width: 5px; height: 100px;
+            background: #ffeef2; transform: translateX(-50%);
+        }
+        .knife { position: absolute; top: 25px; right: -10px; font-size: 2.5rem; transform: rotate(-45deg); transition: 0.4s; z-index: 10; }
+        .knife.slice { right: 90px; top: 55px; transform: rotate(-15deg); }
+
+        .tap-btn {
+            background: linear-gradient(45deg, #ff4d6d, #c9184a); color: #fff; padding: 11px 26px;
+            border-radius: 30px; font-weight: 700; display: inline-block; margin-top: 12px;
+            cursor: pointer; box-shadow: 0 6px 18px rgba(201, 24, 74, 0.3);
+        }
+        #wish-box {
+            display: none; background: rgba(255,255,255,0.92); padding: 22px; border-radius: 22px;
+            margin-top: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); border: 2px solid #fff;
+        }
+        .party-btns { display: flex; justify-content: center; gap: 12px; margin-top: 15px; min-height: 45px; }
+        .btn-yes { background: #2ed573; color: #fff; border: none; padding: 11px 24px; border-radius: 25px; font-weight: 700; cursor: pointer; }
+        .btn-no { background: #ff4757; color: #fff; border: none; padding: 11px 24px; border-radius: 25px; font-weight: 700; cursor: pointer; position: relative; transition: 0.1s; }
+
+        .confetti { position: fixed; width: 9px; height: 9px; top: -10px; z-index: 200; animation: fall 3s linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+        .balloon { position: fixed; bottom: -80px; width: 40px; height: 50px; border-radius: 50%; z-index: 150; animation: rise 6s linear infinite; cursor: pointer; }
+        @keyframes rise { to { bottom: 110vh; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="music.mp3" loop></audio>
+
+    <div id="lock-screen">
+        <div class="polaroid">
+            <span class="ribbon">🎀</span>
+            <img src="Raunak.jpg" alt="Raunak" onerror="this.src='https://via.placeholder.com/160/ffe0eb/d6336c?text=Raunak'">
+            <div class="polaroid-text">Happy Birthday ♥</div>
+        </div>
+        <div class="lock-title">Enter Passcode</div>
+        <div class="dots">
+            <div class="dot" id="d0">•</div><div class="dot" id="d1">•</div>
+            <div class="dot" id="d2">•</div><div class="dot" id="d3">•</div>
+        </div>
+        <div class="keypad">
+            <button class="key" onclick="press('1')">1</button><button class="key" onclick="press('2')">2</button><button class="key" onclick="press('3')">3</button>
+            <button class="key" onclick="press('4')">4</button><button class="key" onclick="press('5')">5</button><button class="key" onclick="press('6')">6</button>
+            <button class="key" onclick="press('7')">7</button><button class="key" onclick="press('8')">8</button><button class="key" onclick="press('9')">9</button>
+            <button class="key" onclick="press('♥')">♥</button><button class="key" onclick="press('0')">0</button><button class="key" onclick="del()">⌫</button>
+        </div>
+        <div class="lock-footer">
+            <span class="hint-badge">Hint: 1234</span>
+            <button class="unlock-link" onclick="goToLamp()">✨ Unlock Directly</button>
+        </div>
+    </div>
+
+    <div id="lamp-screen">
+        <div class="top-sparkles">✦ ✧ ✦ ✧ ✦</div>
+        <div class="lamp-unit">
+            <div class="wire"></div>
+            <div class="cap"></div>
+            <div class="bulb">
+                <div class="face">
+                    <div class="blush"></div><div class="eye"></div><div class="mouth"></div><div class="eye"></div><div class="blush"></div>
+                    <span class="lamp-flame">🔥</span>
+                </div>
+            </div>
+            <div class="pull-area" onclick="turnOnLight()" ontouchend="turnOnLight()">
+                <div class="cord" id="cord"></div>
+                <div class="handle-circle" id="handle-icon">🌸</div>
+            </div>
+        </div>
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="lamp-card">
+                <h3 id="lamp-status">🌸 Pull the string to turn on the light 💡</h3>
+            </div>
+            <div class="sub-hint">Drag down or tap the cord handle</div>
+        </div>
+    </div>
+
+    <div id="letter-screen">
+        <div class="hearts-bar">♥ ♡ ♥ ♡ ♥</div>
+        <h2 class="letter-heading">A Letter for Dear</h2>
+        <p class="letter-sub">A little something for my dear friend 💌</p>
+        
+        <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+            <div class="inner-card">
+                <span style="color: #9b309b; font-size: 1rem;">♥</span>
+                <div class="inner-card-text">Dear Raunak</div>
+            </div>
+            <div class="flap-left"></div>
+            <div class="flap-right"></div>
+            <div class="flap-bottom"></div>
+            <div class="wax-seal">♥</div>
+            <div class="open-pill" id="env-status">Tap to Open</div>
+        </div>
+    </div>
+
+    <div id="celebration-screen">
+        <h1 class="bday-header">Happy Birthday Raunak!</h1>
+        <img class="round-pic" src="Raunak.jpg" alt="Raunak" onerror="this.src='https://via.placeholder.com/165/ffe0eb/d6336c?text=Raunak'">
+        
+        <div class="cake-stage" onclick="handleCake()">
+            <div class="knife" id="knife">🔪</div>
+            <div class="candle">
+                <div class="real-flame" id="flame"></div>
+                <div class="smoke" id="smoke"></div>
+            </div>
+            <div class="cake-body" id="cake">
+                <div class="tier-top"></div>
+                <div class="tier-bottom"></div>
+            </div>
+            <div class="cake-plate"></div>
+        </div>
+        <div class="tap-btn" id="cake-msg" onclick="handleCake()">🕯️ Tap to blow the candle!</div>
+
+        <div id="wish-box">
+            <h3 style="color: #d6336c; margin-bottom: 8px;">✨ Best Wishes For You ✨</h3>
+            <p style="line-height: 1.6; color: #444;">
+                Happy Birthday to an awesome friend, <b>Raunak</b>! 🎉<br>
+                May your year be filled with happiness, success, and endless fun. Keep shining always, dear! 💖🎂
+            </p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px dashed #ffb3c6;">
+            <h4 style="color: #b83260;">🍕 Now Tell Me: Where is the Party? 🍻</h4>
+            <div class="party-btns">
+                <button class="btn-yes" onclick="alert('🥳 Party Confirmed! Get ready Raunak, we are coming tonight! 🍕🎉')">Tonight at 8 PM! 😎🔥</button>
+                <button class="btn-no" onmouseover="this.style.transform='translate('+(Math.random()*140-70)+'px,'+(Math.random()*90-45)+'px)'">No Party 😜</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pin = "", step = 0, litDone = false, envOpened = false;
+        function press(n) {
+            if (pin.length < 4) {
+                pin += n; updateDots();
+                if (pin === "1234") setTimeout(goToLamp, 250);
+                else if (pin.length === 4) setTimeout(() => { pin = ""; updateDots(); alert("Hint: Try 1234 😉"); }, 250);
+            }
+        }
+        function del() { pin = pin.slice(0, -1); updateDots(); }
+        function updateDots() {
+            for (let i = 0; i < 4; i++) {
+                let d = document.getElementById('d' + i);
+                d.innerHTML = i < pin.length ? "♥" : "•";
+                d.className = i < pin.length ? "dot active" : "dot";
+            }
+        }
+        function goToLamp() {
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('lamp-screen').style.display = 'flex';
+        }
+        function turnOnLight() {
+            if (litDone) return;
+            litDone = true;
+            const lamp = document.getElementById('lamp-screen');
+            document.getElementById('cord').style.height = '105px';
+            lamp.classList.add('lit');
+            document.getElementById('handle-icon').innerHTML = '🔥';
+            document.getElementById('lamp-status').innerHTML = '🌸 Lighting up your special day... 💡';
+            document.getElementById('bg-music').play().catch(() => {});
+
+            for (let i = 0; i < 35; i++) {
+                let dot = document.createElement('div');
+                dot.className = 'pink-dot';
+                dot.style.left = (25 + Math.random() * 50) + 'vw';
+                dot.style.top = (25 + Math.random() * 45) + 'vh';
+                lamp.appendChild(dot);
+            }
+            sideCrackers();
+
+            setTimeout(() => {
+                lamp.style.display = 'none';
+                document.getElementById('letter-screen').style.display = 'flex';
+            }, 2200);
+        }
+        function openEnvelope() {
+            if (envOpened) return;
+            envOpened = true;
+            document.getElementById('envelope').classList.add('open');
+            document.getElementById('env-status').innerHTML = 'Opening...';
+            sideCrackers();
+            setTimeout(() => {
+                document.getElementById('letter-screen').style.display = 'none';
+                document.getElementById('celebration-screen').style.display = 'block';
+                partyEffects();
+            }, 1400);
+        }
+        function sideCrackers() {
+            const cols = ['#ff0066', '#ffd700', '#ff85a2', '#00f2fe', '#2ed573'];
+            for (let i = 0; i < 50; i++) {
+                let c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = (i % 2 === 0 ? Math.random() * 20 : 80 + Math.random() * 20) + 'vw';
+                c.style.background = cols[i % cols.length];
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 3000);
+            }
+        }
+        function handleCake() {
+            if (step === 0) {
+                document.getElementById('flame').style.display = 'none';
+                document.getElementById('smoke').style.display = 'block';
+                document.getElementById('cake-msg').innerHTML = "🔪 Tap again to cut the cake!";
+                step = 1;
+            } else if (step === 1) {
+                document.getElementById('knife').classList.add('slice');
+                setTimeout(() => {
+                    document.getElementById('cake').classList.add('sliced');
+                    document.getElementById('cake-msg').innerHTML = "🎉 Yay! Happy Birthday Raunak! 🎉";
+                    document.getElementById('wish-box').style.display = 'block';
+                    partyEffects();
+                    document.getElementById('wish-box').scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+                step = 2;
+            }
+        }
+        function partyEffects() {
+            const cols = ['#ff0066', '#ff85a2', '#ffd700', '#00f2fe', '#2ed573'];
+            sideCrackers();
+            for (let i = 0; i < 10; i++) {
+                let b = document.createElement('div');
+                b.className = 'balloon'; b.style.left = Math.random() * 90 + 'vw';
+                b.style.background = cols[i % cols.length]; b.onclick = function() { this.remove(); };
+                document.body.appendChild(b);
+            }
+        }
+    </script>
+</body>
+</html>
